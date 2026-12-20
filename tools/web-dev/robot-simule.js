@@ -344,6 +344,7 @@ function describe(p, b) {
     case "/api/control": return "commande « " + m.action + " »" + (m.step !== undefined ? " (étape " + (Number(m.step) + 1) + ")" : "");
     case "/api/manual": return "mode manuel « " + String(m.label || "réglage libre").slice(0, 60) + " » : " + [m.program, m.seconds ? m.seconds + " s" : m.pulses ? m.pulses + " coups" : "", m.speed ? "vitesse " + m.speed : "", m.tempC ? m.tempC + " °C" : "", m.reverse ? "sens inverse" : "", m.accessory === "whisk" ? "fouet" : ""].filter(Boolean).join(", ");
     case "/api/tare": return "balance remise à zéro";
+    case "/api/sleep": return "mise en veille de l'écran du robot";
     case "/api/warm": return "maintien au chaud 60 °C pendant " + (Number(m.minutes) || 0) + " min";
     case "/api/reminders": return "rappel programmé : " + (Array.isArray(m.reminders) ? m.reminders.map((x) => String((x && x.title) || "").slice(0, 60)).join(" ; ") : String(m.title || "").slice(0, 60));
     case "/api/reminders/delete": return "rappel supprimé";
@@ -800,6 +801,12 @@ async function handle(req, res) {
   }
   if (req.method === "POST" && p === "/api/tare") {
     machine.tareG = machine.weightG;
+    return send(res, 200, { ok: true });
+  }
+  if (req.method === "POST" && p === "/api/sleep") {
+    // le simulateur n'a pas d'écran : même refus que le robot pendant une cuisson ou une recette
+    const v = engine.view();
+    if (v && v.phase && v.phase !== "done") return send(res, 409, { error: "Cuisson en cours : pas de mise en veille." });
     return send(res, 200, { ok: true });
   }
   send(res, 404, { error: "Inconnu" });
