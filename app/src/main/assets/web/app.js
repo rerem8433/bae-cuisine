@@ -33,6 +33,7 @@
   const svg = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
   const ICON = {
     back: '<path d="M15 5l-7 7 7 7"/>',
+    power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
     heart: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
     heartFull: '<path fill="currentColor" d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
@@ -1990,6 +1991,8 @@
   function pageManual(m) {
     const lv = liveValues(m), net = Math.max(0, m.weightG - (m.tareG || 0));
     const tare = async () => { try { await api.post("/api/tare"); toast("Balance remise à zéro"); } catch (e) { if (e.auth) pairSheet(); else toast(e.message); } };
+    // écran du robot éteint (refusé pendant une cuisson) ; son bouton rotatif le rallume
+    const sleep = async () => { try { await api.post("/api/sleep"); toast("Écran du robot en veille"); } catch (e) { if (e.auth) pairSheet(sleep); else toast(e.message); } };
     const TM = [5, 10, 15, 20, 30, 45, 60, 90];
     let tmI = TM.indexOf(S.tmMin || 15); if (tmI < 0) tmI = 2;
     const tmVal = h("b", { class: "num tm-val", "aria-live": "polite" }, minutes(TM[tmI]));
@@ -2000,7 +2003,8 @@
     const gauge = (ic, name, valEl, extra) => h("div", { class: "rb-g" }, h("span", { class: "rb-gi", html: icoSvg(ic) }),
       h("span", { class: "rb-gt" }, h("span", null, name), valEl), extra || null);
     return [
-      h("header", { class: "top" }, h("div", { class: "left" }, h("h1", null, "Le robot")), robotChip()),
+      h("header", { class: "top" }, h("div", { class: "left" }, h("h1", null, "Le robot")),
+        h("div", { class: "home-actions" }, h("button", { class: "icon-btn sleep", onclick: sleep, "aria-label": "Mettre l'écran du robot en veille", title: "Veille" }, svg(ICON.power)), robotChip())),
       !m.ready && m.message ? h("p", { class: "note warn" }, m.message) : null,
       h("section", { class: "rb-live", "aria-label": "État du robot" },
         gauge(LV_IC.temp, "Bol", h("b", { class: "num", "data-v": "temp" }, lv.temp)),

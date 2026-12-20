@@ -1352,3 +1352,5 @@ body:has(.cta-bar) .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}
 @media (max-width:380px){.rb-g{gap:6px}.rb-g .rb-gi{display:none}}
 /* petit pot d'assaisonnement à la place du frais, avec sa dose */
 .pot{color:var(--accent);display:block}
+
+.icon-btn.sleep{color:var(--accent)}
