@@ -26,6 +26,7 @@ import app.toque.core.machine.EventType
 import app.toque.core.machine.JobSpec
 import app.toque.core.machine.MachineEvent
 import app.toque.core.machine.PauseReason
+import app.toque.core.machine.RootShell
 import app.toque.core.machine.SafetyPolicy
 import app.toque.core.machine.Snapshot
 import app.toque.core.machine.Verdict
@@ -482,6 +483,18 @@ class MainActivity : Activity() {
     fun cue(c: Sounds.Cue) = app.sounds.play(c)
 
     // ------------------------------------------------------------------ dialogues et messages
+
+    /** Bouton Veille de la barre de gauche : écran éteint tout de suite, refusé pendant une cuisson ou une recette. */
+    fun sleepScreen() {
+        val phase = WebControl.phase()
+        if (snapshot.busy || (phase.isNotEmpty() && phase != "done")) {
+            toast(tr("Cuisson en cours : pas de mise en veille"), Ui.WARN)
+            return
+        }
+        Thread({
+            if (!RootShell.run("input keyevent 26").ok) main.post { toast(tr("Mise en veille impossible (accès root refusé)"), Ui.WARN) }
+        }, "bae-veille").start()
+    }
 
     fun toast(message: String, color: Int = Ui.TEXT) {
         toastView?.let { root.removeView(it) }
