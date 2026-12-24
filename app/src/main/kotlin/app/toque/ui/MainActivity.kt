@@ -80,7 +80,7 @@ class MainActivity : Activity() {
         app = ToqueApp.of(this)
         val dm = resources.displayMetrics
         Ui.init(dm.widthPixels, dm.heightPixels)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Écran allumé seulement quand c'est utile (keepScreenOn) : sinon la veille d'Android s'applique.
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Ui.BG))
 
         root = FrameLayout(this)
@@ -175,6 +175,7 @@ class MainActivity : Activity() {
                 "done" -> cue(Sounds.Cue.DONE)
             }
             lastPhase = phase
+            keepScreenOn(s.busy || (phase.isNotEmpty() && phase != "done") || s.hot)
             if (current is RunScreen && !s.hasFault) machineBar.visibility = View.GONE
             stack.lastOrNull()?.onSnapshot(s)
         }
@@ -199,6 +200,16 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+    }
+
+    private var screenKeptOn = false
+
+    /** Garde l'écran allumé pendant un programme (ou une pause), une recette en cours ou un bol chaud, pas au repos. */
+    private fun keepScreenOn(on: Boolean) {
+        if (on == screenKeptOn) return
+        screenKeptOn = on
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
