@@ -59,20 +59,21 @@ class ToqueApp : Application() {
         app.toque.recipes.VendorGuard.start(this)
         try { led.start() } catch (e: Throwable) { log.write("anneau", "$e") }
         // bae-root.sh à jour sur le robot (root dès le démarrage, ouverture après un « forcer l'arrêt ») : une mise à jour
-        // depuis les réglages ne passe pas par l'assistant, c'est donc l'appli qui remplace le script s'il a changé
+        // depuis les réglages ne passe pas par l'assistant, c'est donc l'appli qui remplace le script s'il a changé.
+        // Pareil pour adbd-veilleur.sh (ADB par le Wi-Fi bloqué par un client disparu), actif au redémarrage suivant
         Thread({
             try {
                 Thread.sleep(20_000)
-                if (prefs.mode == Prefs.Mode.HARDWARE) {
-                    val tmp = java.io.File(cacheDir, "bae-root.sh")
-                    assets.open("robot/bae-root.sh").use { i -> tmp.outputStream().use { i.copyTo(it) } }
+                if (prefs.mode == Prefs.Mode.HARDWARE) for (name in listOf("bae-root.sh", "adbd-veilleur.sh")) {
+                    val tmp = java.io.File(cacheDir, name)
+                    assets.open("robot/$name").use { i -> tmp.outputStream().use { i.copyTo(it) } }
                     tmp.setReadable(true, false)
-                    val dst = "/data/adb/service.d/bae-root.sh"
+                    val dst = "/data/adb/service.d/$name"
                     val r = app.toque.core.machine.RootShell.run("[ -d /data/adb ] && { cmp -s ${tmp.path} $dst || { mkdir -p /data/adb/service.d && cp ${tmp.path} $dst && chmod 755 $dst && echo maj; }; }")
-                    if (r.out.contains("maj")) log.write("root", "bae-root.sh mis à jour")
+                    if (r.out.contains("maj")) log.write("root", "$name mis à jour")
                 }
             } catch (e: Throwable) {
-                log.write("root", "bae-root.sh : $e")
+                log.write("root", "scripts de démarrage : $e")
             }
         }, "bae-root").apply { isDaemon = true }.start()
         // photos des recettes Bae gardées sur le robot : 1 min après le démarrage, en priorité minimale, une seule

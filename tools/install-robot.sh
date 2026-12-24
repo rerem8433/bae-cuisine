@@ -41,6 +41,9 @@ echo "Installation de Bae…"
 # et ouvre Bae au démarrage même après un « forcer l'arrêt ».
 "$ADB" push tools/robot/bae-root.sh /data/local/tmp/bae-root.sh >/dev/null
 "$ADB" shell "su -c 'mkdir -p /data/adb/service.d && cp /data/local/tmp/bae-root.sh /data/adb/service.d/bae-root.sh && chmod 755 /data/adb/service.d/bae-root.sh'"
+# L'adbd d'Android 6 ne sert qu'un client Wi-Fi à la fois : adbd-veilleur.sh le relance si un client disparu le bloque.
+"$ADB" push tools/robot/adbd-veilleur.sh /data/local/tmp/adbd-veilleur.sh >/dev/null
+"$ADB" shell "su -c 'cp /data/local/tmp/adbd-veilleur.sh /data/adb/service.d/adbd-veilleur.sh && chmod 755 /data/adb/service.d/adbd-veilleur.sh'"
 "$ADB" shell am start -n app.toque/.ui.MainActivity >/dev/null
 
 echo

@@ -22,6 +22,9 @@ Write-Host "Installing Bae..."
 # Magisk forgets app permissions at every boot on this Android 6: bae-root.sh gives root back to app.toque only.
 & $adb push tools\robot\bae-root.sh /data/local/tmp/bae-root.sh | Out-Null
 & $adb shell "su -c 'mkdir -p /data/adb/service.d && cp /data/local/tmp/bae-root.sh /data/adb/service.d/bae-root.sh && chmod 755 /data/adb/service.d/bae-root.sh'" | Out-Host
+# Android 6's adbd serves a single Wi-Fi client: adbd-veilleur.sh restarts it when a vanished client blocks it.
+& $adb push tools\robot\adbd-veilleur.sh /data/local/tmp/adbd-veilleur.sh | Out-Null
+& $adb shell "su -c 'cp /data/local/tmp/adbd-veilleur.sh /data/adb/service.d/adbd-veilleur.sh && chmod 755 /data/adb/service.d/adbd-veilleur.sh'" | Out-Host
 & $adb shell am start -n app.toque/.ui.MainActivity | Out-Null
 Write-Host ""
 Write-Host "Bae is running. On the robot:"

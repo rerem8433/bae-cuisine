@@ -47,7 +47,7 @@ android {
     }
 
     sourceSets["main"].java.srcDirs("src/main/kotlin")
-    // bae-root.sh (tools/robot) embarqué : l'appli le remet à jour sur le robot (une mise à jour depuis les réglages suffit)
+    // bae-root.sh et adbd-veilleur.sh (tools/robot) embarqués : l'appli les remet à jour sur le robot (une mise à jour depuis les réglages suffit)
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/robotAssets"))
 
     lint {
@@ -61,7 +61,7 @@ android {
 }
 
 val copyRobotScripts = tasks.register<Copy>("copyRobotScripts") {
-    from(rootProject.file("tools/robot/bae-root.sh"))
+    from(rootProject.file("tools/robot/bae-root.sh"), rootProject.file("tools/robot/adbd-veilleur.sh"))
     into(layout.buildDirectory.dir("generated/robotAssets/robot"))
 }
 tasks.named("preBuild") { dependsOn(copyRobotScripts) }
