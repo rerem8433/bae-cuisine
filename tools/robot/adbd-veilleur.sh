@@ -2,9 +2,9 @@
 # Bae best bae cuisine : débloque l'ADB par le Wi-Fi. L'adbd d'Android 6 ne sert qu'un client à la fois : si le premier a
 # disparu sans se déconnecter (robot ou PC endormi), les suivants sont acceptés puis ignorés (« offline »).
 # Un client refusé qui repart laisse une connexion orpheline (CLOSE_WAIT, état 08) sur le port 5555 (15B3).
-# Nouvelle orpheline + client connecté (état 01) déjà là à la vérification d'avant = client qui bloque ; s'il est
-# encore là à la suivante, adbd est redémarré, au plus une fois toutes les 2 min. Une simple reconnexion rapide
-# laisse aussi une orpheline, mais l'ancien client n'est plus là : rien à faire.
+# De nouvelles orphelines à deux vérifications, alors que le même client (état 01) reste connecté = il bloque
+# quelqu'un qui insiste : adbd est redémarré, au plus une fois toutes les 2 min. Un refus isolé (oublié après
+# 30 s) ou une reconnexion rapide laissent aussi une orpheline : la session en cours n'est pas coupée.
 # Sans effet quand l'ADB par le Wi-Fi est coupé. Journal : /data/local/tmp/adbd-veilleur.log.
 # À placer dans /data/adb/service.d/ (droits 755) ; actif au redémarrage suivant.
 LOG=/data/local/tmp/adbd-veilleur.log
@@ -20,17 +20,22 @@ redemarrer() {
 # éléments de la liste $1 présents aussi dans la liste $2
 communs() { for x in $1; do case " $2 " in *" $x "*) printf '%s ' "$x" ;; esac; done; }
 
-est_avant=""; orp_avant=""; suspects=""; dernier=-120
+est_avant=""; orp_avant=""; bloquant=""; refus=0; calme=0; dernier=-120
 verifier() {
   est=$(clients 01); orp=$(clients 08); t=$(maintenant)
-  suspects=$(communs "$suspects" "$est")
-  if [ -n "$suspects" ]; then
-    if [ $((t - dernier)) -ge 120 ]; then
-      redemarrer "$suspects"
-      dernier=$t; est=""; orp=""; suspects=""
-    fi
-  elif [ "$(communs "$orp" "$orp_avant")" != "$orp" ]; then
-    suspects=$(communs "$est" "$est_avant")
+  bloquant=$(communs "$bloquant" "$est")
+  [ -n "$bloquant" ] || refus=0
+  if [ "$(communs "$orp" "$orp_avant")" != "$orp" ]; then
+    calme=0
+    [ -n "$bloquant" ] || bloquant=$(communs "$est" "$est_avant")
+    [ -z "$bloquant" ] || refus=$((refus + 1))
+  else
+    calme=$((calme + 1))
+    [ $calme -lt 3 ] || { bloquant=""; refus=0; }
+  fi
+  if [ $refus -ge 2 ] && [ $((t - dernier)) -ge 120 ]; then
+    redemarrer "$bloquant"
+    dernier=$t; est=""; orp=""; bloquant=""; refus=0
   fi
   est_avant=$est; orp_avant=$orp
 }
