@@ -34,6 +34,7 @@ $Traductions = [ordered]@{
     "switch it ON: the stock" = "Écriture terminée.`r`n`r`n1. Éteignez le robot.`r`n2. DÉBRANCHEZ le câble USB.`r`n3. Rallumez le robot : l'appli Monsieur Cuisine d'origine démarre.`r`n4. Rebranchez le câble."
     "allow USB debugging" = "Sur l'écran du robot : cochez « Toujours autoriser » et appuyez sur OK."
     "adb does not see Android" = "Le PC ne voit pas le robot. L'appli d'origine doit être affichée, et le câble branché après le démarrage. Débranchez puis rebranchez le câble."
+    "was refused or missed" = "L'accès superutilisateur de « Shell » a été refusé ou manqué, et Magisk s'en souvient. Magisk vient de s'ouvrir sur le robot : onglet Superutilisateur, trouvez « Shell » et révoquez-le (ou autorisez-le). Puis cliquez sur Continuer."
     "superuser access" = "Sur l'écran du robot, Magisk demande l'accès superutilisateur pour « Shell » : appuyez sur AUTORISER (dans les 10 secondes)."
     "EMPTY bowl" = "Bae est installée.`r`n`r`nDernier réglage, sur le robot : bol VIDE, couvercle fermé, main près de l'interrupteur.`r`nRéglages > Machine > Machine réelle > Appliquer. Le badge en haut à droite doit afficher « Prête ».`r`nPuis essayez une cuisson manuelle : 10 s, vitesse 2."
     "Connect the robot with the USB cable" = "Branchez le câble USB au robot (appli démarrée)."

@@ -35,7 +35,7 @@ const app = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace('base: "",
 if (!app.includes('encodeURIComponent(r.id) + ".webp"')) throw new Error("app.js : adresse des photos introuvable");
 if (!app.includes('base: ".",')) throw new Error("app.js : adresse du robot introuvable");
 fs.writeFileSync(path.join(OUT, "app.js"), app);
-for (const f of ["app.css", "schemas.js", "guide.js", "courses.js", "batch.js"]) fs.copyFileSync(path.join(WEB, f), path.join(OUT, f));
+for (const f of ["app.css", "theme.js", "schemas.js", "guide.js", "courses.js", "batch.js"]) fs.copyFileSync(path.join(WEB, f), path.join(OUT, f));
 for (const f of fs.readdirSync(path.join(WEB, "fonts"))) fs.copyFileSync(path.join(WEB, "fonts", f), path.join(OUT, "fonts", f));
 fs.writeFileSync(path.join(OUT, "demo-moteur.js"),
   "(function(){var module={exports:{}};\n" + fs.readFileSync(path.join(__dirname, "autonomie.js"), "utf8") + "\nwindow.Auto=module.exports;})();\n");

@@ -1,7 +1,11 @@
-# AGENTS.md: install Toque on a Monsieur Cuisine Connect
+# AGENTS.md: install Bae on a Monsieur Cuisine Connect
+
+> Bae best bae cuisine is a fork of Toque (Wuki60/MrCuisineVibeConnect). The Android package is still `app.toque`
+> and the default work folder is still `C:\Toque`; the file to install is `BaeCuisine-X.Y.Z.apk` from this repository's releases.
+> From Linux or macOS: root with Toque's `toque-setup.sh`, then `sh tools/install-robot.sh`.
 
 This file is for an AI agent (Claude, ChatGPT, Copilot…) that a person has pointed at this
-repository with a request such as *"Install Toque on my Monsieur Cuisine Connect"*. It is the
+repository with a request such as *"Install Bae on my Monsieur Cuisine Connect"*. It is the
 complete procedure, written so that the agent does everything it can by itself and asks the person
 only for what needs hands, eyes or a Windows security prompt.
 
@@ -10,12 +14,12 @@ Humans: the same procedure by hand is in [docs/INSTALLATION.md](docs/INSTALLATIO
 ## What you are doing
 
 The Lidl **Monsieur Cuisine Connect** (model **SKMC 1200**) is a cooking robot whose screen is an
-Android 6 tablet (MediaTek MT6580). Toque replaces its stock app. To get there you will:
+Android 6 tablet (MediaTek MT6580). Bae replaces its stock app. To get there you will:
 
 1. back up two partitions of the tablet (boot, recovery) — the only way back;
 2. boot TWRP (a recovery system) and patch the original boot with **Magisk** (root);
 3. flash the patched boot, keep TWRP as recovery;
-4. install the Toque APK, enable ADB over Wi-Fi.
+4. install the Bae APK (`BaeCuisine-X.Y.Z.apk`), enable ADB over Wi-Fi.
 
 Flashing happens over USB with **SP Flash Tool** while the robot is switched off (MediaTek BROM
 mode). Everything else goes through **adb**. It was done end to end on a real robot in October 2026
@@ -73,7 +77,7 @@ A log is kept in `C:\Toque\setup-log.txt`, state in `C:\Toque\state.json`.
 | # | Step | Who | What happens |
 |---|------|-----|--------------|
 | 0 | clone | agent | Get this repository on the PC (git clone or the ZIP of `main`). |
-| 1 | `prepare` | agent | Downloads adb, Magisk v31.0, TWRP and the scatter file, the latest Toque APK; checks SHA-256. |
+| 1 | `prepare` | agent | Downloads adb, Magisk v31.0, TWRP and the scatter file, the latest `BaeCuisine-X.Y.Z.apk`; checks SHA-256. |
 | 1b | (browser) | agent + person | Two files need a browser, see *Manual downloads*. Then `prepare` again. |
 | 2 | `driver` | agent + person | Installs the MediaTek PreLoader USB VCOM driver (UAC prompt). May ask to turn memory integrity off and restart. |
 | 3 | `backup` | person, then agent | Cover off, cable in the **right-hand "Android USB" port**, robot off; the script reads `boot` and `recovery`; the person switches the robot on when told. Verifies two 16 MiB Android images. |
@@ -81,12 +85,12 @@ A log is kept in `C:\Toque\setup-log.txt`, state in `C:\Toque\state.json`.
 | 5 | `root` | agent | In TWRP: patches the *original* boot with Magisk, enables ADB in Android, authorizes the PC's ADB key, pulls `boot-magisk.img`. |
 | 6 | `flash-root` | agent + person | Writes `boot-magisk.img` into `boot` and TWRP into `recovery`. Power cycle as above → stock app. |
 | 7 | `android` | agent + person | Checks Magisk, installs its app; the person taps **Grant** on the robot once. Checks the boot partition. |
-| 8 | `install` | agent | Installs Toque, allows it in Magisk, starts it. |
+| 8 | `install` | agent | Installs Bae, allows it in Magisk, starts it. |
 | 9 | first run | person | Empty bowl: Settings › Machine › Real machine › Apply, badge **Ready**, manual cooking 10 s speed 2. |
 | 10 | `wifi` | agent | ADB over Wi-Fi (port 5555), so the cable can go and the cover go back on. |
 | 11 | `cleanup` | agent + person | Removes the MediaTek driver; the person can turn memory integrity back on. |
 
-Then: Toque › Settings › Lidl recipes › **Sync** (about 15 minutes the first time).
+Then: Bae › Settings › Lidl recipes › **Sync** (about 15 minutes the first time).
 
 ### Power-on rules (the source of most confusion)
 
@@ -159,27 +163,27 @@ operation in the window — with a computer-use tool, or by guiding the person:
 | `adb` shows nothing in TWRP | Cable plugged before TWRP was up, or driver missing | Unplug/replug; `status` |
 | `root` fails during the Magisk patch | Not the original boot, or a corrupt backup | Nothing was flashed. Check `C:\Toque\backup`, redo `backup` |
 | `android`: `su` returns nothing | The Magisk prompt was missed (it closes after 10 s and then refuses) | Person taps **Grant** quickly; if refused for good: Magisk app › Superuser › Shell › allow |
-| Toque shows "Base absente" / no motor link | Magisk busybox missing | `install` again (it runs `tools/robot/setup-root.sh`) |
-| Stuck in the stock app (no Home/Back buttons on this robot) | Normal | Floating **Back to Toque** button, or `adb shell am start -n app.toque/.ui.MainActivity` |
-| `Toque s'est vu refuser les droits` toasts | Magisk policy | `install` again (it allows Toque in Magisk's database) |
+| Bae shows "Base absente" / no motor link | Magisk busybox missing | `install` again (it runs `tools/robot/setup-root.sh`) |
+| Stuck in the stock app (no Home/Back buttons on this robot) | Normal | Floating **Back to Bae** button, or `adb shell am start -n app.toque/.ui.MainActivity` |
+| `Bae s'est vu refuser les droits` toasts | Magisk policy | `install` again (it allows Bae in Magisk's database) |
 
 ## Undo
 
-- Back to the stock app, keeping root: Toque › Settings › Tools › *Back to the stock app*, or
+- Back to the stock app, keeping root: Bae › Settings › Tools › *Back to the stock app*, or
   `powershell -ExecutionPolicy Bypass -File tools\restore-robot.ps1 -Uninstall`.
 - Remove root and TWRP: SP Flash Tool *Download Only* with **boot** =
   `C:\Toque\backup\boot-original.img` and **recovery** = `C:\Toque\backup\recovery-original.img`.
 
 ## After the install
 
-- Updates: Toque › Settings › Updates installs new releases from this repository.
+- Updates: Bae › Settings › Updates installs new releases from this repository.
 - Recipes: Settings › Lidl recipes › Sync (monsieur-cuisine.com, no account). Nightly re-sync.
 - Clock: set automatically (time zone from the Internet connection); Settings › Date and time.
 - To work on the robot later over Wi-Fi: `adb connect <robot IP>:5555`.
 
 ## Working on the code
 
-If you were asked to change Toque rather than install it: `core/` is pure Kotlin (no Android) and
+If you were asked to change Bae rather than install it: `core/` is pure Kotlin (no Android) and
 holds the protocol, the safety rules, the controller and the recipe parsing; `app/` is the Android
 app (minSdk 23, no AndroidX, views built in code). Run `gradlew :core:test` (unit tests, including a
 check that every interface text has an English translation in `app/src/main/assets/lang/en.json`)

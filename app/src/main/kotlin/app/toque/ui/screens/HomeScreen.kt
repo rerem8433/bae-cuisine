@@ -11,6 +11,7 @@ import app.toque.core.i18n.tr
 import app.toque.core.machine.Snapshot
 import app.toque.core.recipes.RecipeFilter
 import app.toque.core.recipes.SearchIndex
+import app.toque.ui.Flag
 import app.toque.ui.Icon
 import app.toque.ui.ImageLoader
 import app.toque.ui.MainActivity
@@ -82,7 +83,17 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         search.addView(Ui.text(c, tr("J'ai envie de…"), 21f, Ui.TEXT2))
         search.isClickable = true
         search.setOnClickListener { a.push(WishScreen(a)) }
-        right.addView(search, Ui.lp(Ui.MATCH, Ui.u(66)))
+        val searchRow = Ui.horizontal(c, Gravity.CENTER_VERTICAL)
+        searchRow.addView(search, LinearLayout.LayoutParams(0, Ui.u(66), 1f))
+        // drapeau discret : un appui propose français ou anglais
+        val flagBtn = android.widget.FrameLayout(c)
+        flagBtn.background = Ui.pressable(Ui.round(Ui.SURFACE, 20f, Ui.STROKE, 1f), 20f)
+        flagBtn.addView(Flag(c, if (I18n.code.startsWith("en")) "en" else "fr"), Ui.flp(Ui.u(34), Ui.u(23), Gravity.CENTER))
+        flagBtn.contentDescription = "Langue · Language"
+        flagBtn.isClickable = true
+        flagBtn.setOnClickListener { languagePicker(flagBtn) }
+        searchRow.addView(flagBtn, LinearLayout.LayoutParams(Ui.u(66), Ui.u(66)).apply { leftMargin = Ui.u(12) })
+        right.addView(searchRow, Ui.lp(Ui.MATCH, Ui.u(66)))
         val chips = Ui.horizontal(c)
         val quick = listOf<Triple<String, Icon.Kind, () -> Screen>>(
             Triple(tr("Rapide"), Icon.Kind.CLOCK) { RecipesScreen(a, start = RecipeFilter(maxMinutes = 30)) },
@@ -238,5 +249,28 @@ class HomeScreen(a: MainActivity) : Screen(a) {
 
     override fun onSnapshot(s: Snapshot) {
         refreshState()
+    }
+    private fun languagePicker(anchor: View) {
+        val box = Ui.vertical(c)
+        box.setPadding(Ui.u(10), Ui.u(10), Ui.u(10), Ui.u(10))
+        box.background = Ui.round(Ui.SURFACE2, 20f, Ui.STROKE, 1f)
+        val pop = android.widget.PopupWindow(box, Ui.u(260), LinearLayout.LayoutParams.WRAP_CONTENT, true)
+        pop.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
+        pop.isOutsideTouchable = true
+        for ((code, name) in listOf("fr" to "Français", "en" to "English")) {
+            val on = I18n.code.startsWith(code)
+            val row = Ui.horizontal(c, Gravity.CENTER_VERTICAL)
+            row.setPadding(Ui.u(14), 0, Ui.u(14), 0)
+            row.background = Ui.pressable(Ui.round(if (on) Ui.ACCENT_BG else 0, 14f), 14f)
+            row.addView(Flag(c, code), LinearLayout.LayoutParams(Ui.u(36), Ui.u(24)).apply { rightMargin = Ui.u(14) })
+            row.addView(Ui.text(c, name, 20f, if (on) Ui.ACCENT else Ui.TEXT, Ui.MEDIUM))
+            row.isClickable = true
+            row.setOnClickListener {
+                pop.dismiss()
+                if (!on) { a.prefs.language = code; a.applyLanguage(reopen = false) }
+            }
+            box.addView(row, Ui.lp(Ui.MATCH, Ui.u(62)))
+        }
+        pop.showAsDropDown(anchor, anchor.width - Ui.u(260), Ui.u(8))
     }
 }

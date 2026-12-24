@@ -156,10 +156,10 @@ class MainActivity : Activity() {
     }
 
     /** Applique la langue choisie dans les réglages : l'interface est reconstruite, on revient aux réglages. */
-    fun applyLanguage() {
+    fun applyLanguage(reopen: Boolean = true) {
         I18n.select(I18n.resolve(prefs.language, Locale.getDefault().language).code)
         app.recipes.reloadDisplay()
-        reopenSettings = true
+        reopenSettings = reopen
         recreate()
     }
 

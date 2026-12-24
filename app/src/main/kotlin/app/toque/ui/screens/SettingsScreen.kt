@@ -144,6 +144,15 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
         }, Ui.lp(t = 22))
         note(language, tr("Traduit les titres, ingrédients et étapes des recettes en français vers la langue choisie."))
 
+        // ---- Démarrage et maintenance (retours de rerem8433)
+        val boot = section(right, tr("Démarrage et maintenance"), Icon.Kind.WRENCH)
+        boot.addView(toggle(tr("Ouvrir Bae au démarrage du robot"), a.prefs.bootLaunch) { a.prefs.bootLaunch = it })
+        note(boot, tr("Non : l'écran d'origine (ou un autre lanceur) s'ouvre au démarrage ; Bae reste joignable depuis le téléphone."))
+        val adbText = Ui.text(c, "", 15f, Ui.TEXT3).apply { setLineSpacing(0f, 1.1f) }
+        boot.addView(toggle(tr("ADB par le Wi-Fi (port 5555)"), adbWifiOn()) { on -> setAdbWifi(on, adbText) }, Ui.lp(t = 22))
+        boot.addView(adbText, Ui.lp(t = 6))
+        if (adbWifiOn()) adbText.text = adbMessage(true)
+
         // ---- Date et heure
         val time = section(right, tr("Date et heure"), Icon.Kind.CLOCK)
         val zones = listOf(ZoneLookup.AUTO to tr("Automatique (d'après la connexion Internet)")) +
@@ -442,6 +451,27 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
         setPadding(Ui.u(14), 0, Ui.u(14), 0)
     }
 
+    /** ADB par le Wi-Fi : lisible sans root (getprop), réglé par root ; persist.* le garde après un redémarrage. */
+    private fun adbWifiOn(): Boolean = try {
+        val pr = Runtime.getRuntime().exec(arrayOf("getprop", "service.adb.tcp.port"))
+        pr.inputStream.bufferedReader().readText().trim() == "5555"
+    } catch (_: Throwable) { false }
+
+    private fun adbMessage(on: Boolean): String {
+        val ip = WebControl.links().lastOrNull()?.substringAfter("://")?.substringBefore('/')?.substringBefore(':') ?: "IP"
+        return if (on) tr("Actif : sur le PC, adb connect %s:5555. Coupe-le quand tu as fini : tout appareil du Wi-Fi pourrait s'y connecter.", ip)
+        else tr("Coupé : il faut un câble USB pour ADB.")
+    }
+
+    private fun setAdbWifi(on: Boolean, out: TextView) {
+        val port = if (on) "5555" else "-1"
+        Thread {
+            val r = RootShell.run("setprop persist.adb.tcp.port $port; setprop service.adb.tcp.port $port; stop adbd; start adbd")
+            a.app.log.write("réglages", if (on) "ADB par le Wi-Fi activé" else "ADB par le Wi-Fi coupé")
+            out.post { out.text = if (r.ok) adbMessage(on) else tr("Accès root refusé (Magisk installé et autorisé ?)") }
+        }.start()
+    }
+
     private fun toggle(label: String, initial: Boolean, onChange: (Boolean) -> Unit): LinearLayout {
         val row = Ui.horizontal(c)
         row.addView(Ui.text(c, label, 19f, Ui.TEXT), LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
@@ -543,7 +573,6 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
 
     private fun save() {
         a.prefs.mode = mode
-        a.prefs.bootLaunch = true
         a.prefs.twinHost = host.text.toString().trim().ifEmpty { "127.0.0.1" }
         a.prefs.twinPort = port.text.toString().trim().toIntOrNull() ?: 8765
         a.machine.reconfigure { v -> if (v.ok) a.toast(tr("Mode : %s", mode.label), Ui.OK) else a.refusal(v) }

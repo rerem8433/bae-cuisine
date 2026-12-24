@@ -305,6 +305,20 @@ Proposés par [@rerem8433](https://github.com/rerem8433), et intégrés :
   une appli, nettoyer les applis inutiles, etc. Le lien est dans l'assistant d'installation et dans les outils de
   l'appli téléphone.
 
+Arrivé aussi grâce aux retours et contributions de la communauté (merci !) :
+- [@Qualimiox](https://github.com/Qualimiox) : interface en **anglais et allemand** (robot et téléphone, recettes comprises), et sonde
+  de température mémorisée après un redémarrage.
+- [@rerem8433](https://github.com/rerem8433) : **écran en veille** au repos (synchro de nuit gardée éveillée), bouton **Veille** sur le
+  robot et depuis le téléphone, root accordé dès le démarrage, ouverture de Bae au démarrage même après un « forcer l'arrêt »,
+  script d'installation **Linux/macOS** (`tools/install-robot.sh`). Il a aussi fait
+  [Bae Compagnon](https://github.com/rerem8433/bae-compagnon), une appli Android qui trouve le robot sur le Wi-Fi.
+- [@vador31](https://github.com/vador31) et [@Spasmojo](https://github.com/Spasmojo) : aide de l'assistant quand l'accès root de Magisk a été
+  manqué, **thème clair** sur le téléphone (pratique sur un écran E-Ink).
+- [@bertholdb](https://github.com/bertholdb) : la demande de traductions.
+
+Dans *Réglages › Avancé › Démarrage et maintenance* : « Ouvrir Bae au démarrage » et « ADB par le Wi-Fi ». Un drapeau
+sur l'accueil (robot et téléphone) passe l'interface en français ou en anglais.
+
 ## Données et licences
 
 - Code sous **MIT** ([LICENSE](LICENSE)), comme Toque. L'ancien README de Toque est dans

@@ -350,6 +350,22 @@
   // Aucun geste à faire : on ferme avec un bouton ou en touchant le fond. Le défilement se fait sur la fenêtre entière
   // (fiable sur iPhone). Tout ce qui est long (mode manuel, filtres) est une page normale, pas une fenêtre.
   let sheetBack = null;   // élément qui avait le focus avant la fenêtre (rendu à la fermeture)
+  // drapeau discret de l'accueil : un appui propose français ou anglais (les autres langues restent dans Réglages)
+  const FLAGS = {
+    fr: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>',
+    en: '<svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#uk)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  };
+  function flag(code) { const s = h("span", { class: "flag" }); s.innerHTML = FLAGS[code] || FLAGS.fr; return s; }
+  function curUiLang() { const l = window.I18n ? window.I18n.lang() : "fr"; return l === "en" ? "en" : "fr"; }
+  function langBtn() {
+    return h("button", { class: "icon-btn lang-btn", "aria-label": T("Langue · Language · Sprache"), title: T("Langue · Language · Sprache"), onclick: () => openSheet(
+      h("div", { class: "grab" }),
+      h("h2", null, "Langue · Language"),
+      h("div", { class: "lang-pick" }, [["fr", "Français"], ["en", "English"]].map(([code, lbl]) =>
+        h("button", { class: "lang-opt", "aria-pressed": String(curUiLang() === code), onclick: () => { if (window.I18n) window.I18n.setLang(code); closeSheet(); render(); } }, flag(code), h("span", null, lbl)))),
+    ) }, flag(curUiLang()));
+  }
+
   function openSheet(...content) {
     if (sheet.hidden) sheetBack = document.activeElement;
     sheet.innerHTML = "";
@@ -470,7 +486,7 @@
       S.settings.kid ? kidBadges() : null,
       h("header", { class: "top home-top" },
         h("div", { class: "left" }, h("span", { class: "eyebrow" }, T("Bae · {0}", new Date().toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }))), h("h1", null, hello)),
-        h("div", { class: "home-actions" }, robotChip(), h("a", { class: "icon-btn gear", href: "#reglages", "aria-label": T("Réglages") }, svg(ICON.gear)))),
+        h("div", { class: "home-actions" }, langBtn(), robotChip(), h("a", { class: "icon-btn gear", href: "#reglages", "aria-label": T("Réglages") }, svg(ICON.gear)))),
       // la carte d'état n'apparaît que pendant une cuisson (au repos, la pastille « Prêt » suffit)
       S.robot && S.robot.run ? statusCard() : null,
       h("div", { class: "wishbox one" }, h("label", { class: "search" }, svg(ICON.spark), search),
@@ -1256,6 +1272,10 @@
     const topic = st.ntfy.topic || "", url = topic ? "https://ntfy.sh/" + topic : "";
     return [
       h("header", { class: "top sub" }, backBtn("#accueil"), h("div", { class: "left" }, h("span", { class: "eyebrow" }, T("Bae best bae cuisine")), h("h1", null, T("Réglages"))), robotChip()),
+      h("section", { class: "set" }, h("h2", null, T("Thème")),
+        h("div", { class: "chips wrap" }, [["dark", T("Sombre")], ["light", T("Clair")], ["system", T("Comme le téléphone")]].map(([code, lbl]) =>
+          h("button", { class: "chip", "aria-pressed": String((window.Theme ? window.Theme.choice() : "dark") === code), onclick: () => { if (window.Theme) window.Theme.set(code); render(); } }, lbl))),
+        h("p", { class: "hint" }, T("Clair : plus lisible en plein jour et sur les écrans E-Ink. Mémorisé sur ce téléphone."))),
       h("section", { class: "set" }, h("h2", null, T("Langue · Language · Sprache")),
         h("div", { class: "chips wrap" }, langs.map(([code, lbl]) => h("button", { class: "chip", "aria-pressed": String(curLang === code),
           onclick: () => { if (window.I18n) window.I18n.setLang(code); render(); } }, lbl))),

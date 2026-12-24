@@ -1417,5 +1417,11 @@
   "Traduction en cours…": "Übersetze…",
   "Veille": "Standby",
   "Cuisson en cours : pas de mise en veille": "Garvorgang läuft: kein Standby",
-  "Mise en veille impossible (accès root refusé)": "Standby nicht möglich (Root-Zugriff verweigert)"
+  "Mise en veille impossible (accès root refusé)": "Standby nicht möglich (Root-Zugriff verweigert)",
+  "Démarrage et maintenance": "Start und Wartung",
+  "Ouvrir Bae au démarrage du robot": "Bae beim Gerätestart öffnen",
+  "Non : l'écran d'origine (ou un autre lanceur) s'ouvre au démarrage ; Bae reste joignable depuis le téléphone.": "Nein: Beim Start öffnet sich der Originalbildschirm (oder ein anderer Launcher); Bae bleibt vom Handy aus erreichbar.",
+  "ADB par le Wi-Fi (port 5555)": "ADB über WLAN (Port 5555)",
+  "Actif : sur le PC, adb connect %s:5555. Coupe-le quand tu as fini : tout appareil du Wi-Fi pourrait s'y connecter.": "Aktiv: am PC adb connect %s:5555. Danach wieder ausschalten: jedes Gerät im WLAN könnte sich verbinden.",
+  "Coupé : il faut un câble USB pour ADB.": "Aus: Für ADB ist ein USB-Kabel nötig."
 }

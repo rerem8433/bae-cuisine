@@ -1354,3 +1354,24 @@ body:has(.cta-bar) .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}
 .pot{color:var(--accent);display:block}
 
 .icon-btn.sleep{color:var(--accent)}
+/* drapeau de langue (accueil) */
+.flag{display:inline-flex;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.flag svg{width:100%;height:100%}
+.lang-btn{opacity:.85}
+.lang-pick{display:grid;gap:10px;margin-top:14px}
+.lang-opt{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 18px;border-radius:16px;border:1px solid var(--stroke);background:var(--s2);color:var(--text);font:inherit;font-size:17px;text-align:left}
+.lang-opt .flag{width:34px;height:23px}
+.lang-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+/* thème clair (Réglages › Thème) : fond blanc, texte presque noir, contrastes forts pour les écrans E-Ink */
+html[data-theme="light"]{
+  --bg:#FFFFFF; --s1:#F6F4F1; --s2:#EEEBE6; --s3:#E2DED8; --stroke:#CFCAC2; --stroke2:#B9B3AA;
+  --text:#111111; --text2:#3D3A36; --text3:#5F5A54;
+  --accent:#C2490A; --accent2:#9A3A08; --accent-bg:#FCE7D8; --on-accent:#FFFFFF;
+  --ok:#1E7A45; --warn:#8A5A00; --danger:#B3261E; --cool:#0B6A99;
+  --inox:var(--s1);
+  color-scheme:light;
+}
+html[data-theme="light"] body{background:var(--bg);color:var(--text)}
+html[data-theme="light"] .status-card.busy,html[data-theme="light"] .autonomy.good,html[data-theme="light"] .guide-cta{background:var(--accent-bg)}
+html[data-theme="light"] .ill,html[data-theme="light"] .fn-ill,html[data-theme="light"] .rb-fn{background:var(--s2)}
+html[data-theme="light"] .sheet{background:rgba(0,0,0,.35)}

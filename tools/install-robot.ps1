@@ -14,7 +14,7 @@ if ($Ip -ne "") { & $adb connect "${Ip}:5555" | Out-Host }
 $root = (& $adb shell "su -c 'id -u'" 2>$null | Out-String).Trim()
 if ($root -ne "0") { Write-Host "No root access: install Magisk first (see docs\INSTALLATION.md)."; exit 1 }
 
-Write-Host "Installing Toque..."
+Write-Host "Installing Bae..."
 & $adb install -r $Apk | Out-Host
 & $adb push tools\robot\restore.sh /data/local/tmp/toque-restore.sh | Out-Null
 & $adb push tools\robot\setup-root.sh /data/local/tmp/toque-setup-root.sh | Out-Null
@@ -24,8 +24,8 @@ Write-Host "Installing Toque..."
 & $adb shell "su -c 'mkdir -p /data/adb/service.d && cp /data/local/tmp/bae-root.sh /data/adb/service.d/bae-root.sh && chmod 755 /data/adb/service.d/bae-root.sh'" | Out-Host
 & $adb shell am start -n app.toque/.ui.MainActivity | Out-Null
 Write-Host ""
-Write-Host "Toque is running. On the robot:"
+Write-Host "Bae is running. On the robot:"
 Write-Host "  1. Settings > Machine > Real machine > Apply (first test: EMPTY bowl)."
-Write-Host "  2. Toque now opens by itself when the robot starts (the robot has no Home button)."
+Write-Host "  2. Bae now opens by itself when the robot starts (the robot has no Home button)."
 Write-Host "  3. Settings > Lidl recipes > Sync."
 Write-Host "To undo everything: tools\restore-robot.ps1"

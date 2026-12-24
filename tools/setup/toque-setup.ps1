@@ -1,4 +1,4 @@
-# Toque setup for the Monsieur Cuisine Connect (SKMC 1200), step by step, from a Windows PC.
+﻿# Toque setup for the Monsieur Cuisine Connect (SKMC 1200), step by step, from a Windows PC.
 # Written to be driven by an AI agent (see AGENTS.md) or by hand. Every step is safe to re-run.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\setup\toque-setup.ps1 -Step status
@@ -468,8 +468,16 @@ function Step-Android {
     }
     $id = Adb shell "su -c 'id -u'"
     if ($id -ne "0") {
+        # Accès manqué ou refusé une fois : Magisk s'en souvient et ne redemande plus (retours de vador31 et Spasmojo).
+        $tries = [int]((Get-State)["su-tries"]) + 1
+        Set-State "su-tries" $tries
+        if ($tries -ge 2) {
+            Adb shell "am start -n com.topjohnwu.magisk/.ui.MainActivity" | Out-Null
+            NeedHuman "Superuser access for 'Shell' was refused or missed, and Magisk remembers it. Magisk is now open on the robot: Superuser tab, find 'Shell' and revoke it (or switch it to allowed). Then run 'android' again."
+        }
         NeedHuman "On the robot's screen, Magisk asks for superuser access for 'Shell': tap GRANT (Autoriser) within 10 seconds. Then run 'android' again."
     }
+    Set-State "su-tries" 0
     $expected = (Get-State)["boot-magisk-sha256"]
     if ($expected) {
         $bb = "/data/adb/magisk/busybox"
