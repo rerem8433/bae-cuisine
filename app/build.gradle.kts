@@ -15,8 +15,8 @@ android {
         targetSdk = 28
         // Pour publier une mise à jour : augmenter les deux valeurs puis pousser sur GitHub
         // (la version est publiée automatiquement, voir .github/workflows/release.yml).
-        versionCode = 15
-        versionName = "1.5.1"
+        versionCode = 16
+        versionName = "1.5.2"
     }
 
     signingConfigs {
@@ -47,6 +47,8 @@ android {
     }
 
     sourceSets["main"].java.srcDirs("src/main/kotlin")
+    // bae-root.sh (tools/robot) embarqué : l'appli le remet à jour sur le robot (une mise à jour depuis les réglages suffit)
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/robotAssets"))
 
     lint {
         // le robot est en Android 6 : un appel trop récent le fait planter, donc c'est une erreur bloquante
@@ -57,6 +59,12 @@ android {
         disable += setOf("ExpiredTargetSdkVersion", "OldTargetApi")
     }
 }
+
+val copyRobotScripts = tasks.register<Copy>("copyRobotScripts") {
+    from(rootProject.file("tools/robot/bae-root.sh"))
+    into(layout.buildDirectory.dir("generated/robotAssets/robot"))
+}
+tasks.named("preBuild") { dependsOn(copyRobotScripts) }
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }

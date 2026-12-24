@@ -58,6 +58,23 @@ class ToqueApp : Application() {
         try { WebControl.apply(this) } catch (e: Throwable) { log.error("web", "démarrage impossible : $e") }
         app.toque.recipes.VendorGuard.start(this)
         try { led.start() } catch (e: Throwable) { log.write("anneau", "$e") }
+        // bae-root.sh à jour sur le robot (root dès le démarrage, ouverture après un « forcer l'arrêt ») : une mise à jour
+        // depuis les réglages ne passe pas par l'assistant, c'est donc l'appli qui remplace le script s'il a changé
+        Thread({
+            try {
+                Thread.sleep(20_000)
+                if (prefs.mode == Prefs.Mode.HARDWARE) {
+                    val tmp = java.io.File(cacheDir, "bae-root.sh")
+                    assets.open("robot/bae-root.sh").use { i -> tmp.outputStream().use { i.copyTo(it) } }
+                    tmp.setReadable(true, false)
+                    val dst = "/data/adb/service.d/bae-root.sh"
+                    val r = app.toque.core.machine.RootShell.run("[ -d /data/adb ] && { cmp -s ${tmp.path} $dst || { mkdir -p /data/adb/service.d && cp ${tmp.path} $dst && chmod 755 $dst && echo maj; }; }")
+                    if (r.out.contains("maj")) log.write("root", "bae-root.sh mis à jour")
+                }
+            } catch (e: Throwable) {
+                log.write("root", "bae-root.sh : $e")
+            }
+        }, "bae-root").apply { isDaemon = true }.start()
         // photos des recettes Bae gardées sur le robot : 1 min après le démarrage, en priorité minimale, une seule
         // fois (rien à faire ensuite tant que le catalogue ne change pas) ; sans réseau, abandon après 5 échecs
         Thread({
