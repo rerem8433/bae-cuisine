@@ -1375,3 +1375,11 @@ html[data-theme="light"] body{background:var(--bg);color:var(--text)}
 html[data-theme="light"] .status-card.busy,html[data-theme="light"] .autonomy.good,html[data-theme="light"] .guide-cta{background:var(--accent-bg)}
 html[data-theme="light"] .ill,html[data-theme="light"] .fn-ill,html[data-theme="light"] .rb-fn{background:var(--s2)}
 html[data-theme="light"] .sheet{background:rgba(0,0,0,.35)}
+/* réglage robot modifiable dans l'éditeur de recette */
+.me{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.me-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--text2)}
+.me-f input[type=number]{width:72px;min-height:40px;background:var(--s2);border:1px solid var(--stroke);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:4px 8px}
+.me-c{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+html[data-theme="light"] .tabs{background:rgba(255,255,255,.96);border-top:1px solid var(--stroke)}
+.setting .me-f span{border:0;background:none;padding:0;min-height:0;color:var(--text2);font-size:12px}
+.setting .me-c span{color:var(--text);font-size:14px}

@@ -1380,7 +1380,7 @@
     const drawSteps = () => fillEl(stepsBox, ...D.steps.map((s, i) => h("div", { class: "cstep" },
       h("span", { class: "no num" }, i + 1),
       h("div", { class: "cb" }, h("textarea", { rows: 2, id: "c-step-" + i, "aria-label": T("Étape {0}", i + 1), oninput: (e) => (s.text = e.target.value) }, s.text),
-        s.machine ? h("div", { class: "setting" }, settingChips(Object.assign({ speed: 0, tempC: 0, seconds: 0 }, s.machine)), h("button", { class: "link", onclick: () => { s.machine = null; drawSteps(); } }, T("Retirer le réglage")))
+        s.machine ? h("div", { class: "setting" }, settingChips(Object.assign({ speed: 0, tempC: 0, seconds: 0 }, s.machine)), s.machine.program === "manuel" ? machineEditor(s.machine, drawSteps) : null, h("button", { class: "link", onclick: () => { s.machine = null; drawSteps(); } }, T("Retirer le réglage")))
           : h("button", { class: "link", onclick: () => { s.machine = { program: "manuel", seconds: 60, speed: 3, tempC: 100, reverse: false }; drawSteps(); } }, T("+ Réglage robot (1 min · 100 °C · vitesse 3)"))),
       h("button", { class: "icon-btn", "aria-label": T("Supprimer l'étape {0}", i + 1), onclick: () => { D.steps.splice(i, 1); drawSteps(); } }, svg(ICON.x)))));
     drawSteps();
@@ -2292,6 +2292,20 @@
       h("div", { class: "cta-bar" }, start),
       h("div", { class: "cta-space" }),
     ];
+  }
+
+  // réglage robot d'une étape, modifiable (retour de vador31) : durée, température, vitesse, sens.
+  // Les limites (vitesse 3 au plus en chauffant, etc.) sont revérifiées par le robot à l'enregistrement et au lancement.
+  function machineEditor(m, redraw) {
+    const num = (label, val, min, max, step, set) => h("label", { class: "me-f" }, h("span", null, label),
+      h("input", { type: "number", inputmode: "numeric", min, max, step, value: val, onchange: (e) => { let v = Math.round(Number(e.target.value) || 0); v = Math.max(min, Math.min(max, v)); set(v); redraw(); } }));
+    const min = Math.floor((m.seconds || 0) / 60), sec = (m.seconds || 0) % 60;
+    return h("div", { class: "me" },
+      num(T("min"), min, 0, 99, 1, (v) => { m.seconds = v * 60 + ((m.seconds || 0) % 60); }),
+      num(T("s"), sec, 0, 59, 1, (v) => { m.seconds = Math.floor((m.seconds || 0) / 60) * 60 + v; }),
+      num("°C", m.tempC || 0, 0, 130, 5, (v) => { m.tempC = v === 0 ? 0 : Math.max(37, Math.round(v / 5) * 5); if (m.tempC && m.speed > 3) m.speed = 3; }),
+      num(T("Vitesse"), m.speed || 1, 1, 10, 1, (v) => { m.speed = (m.tempC || m.reverse) ? Math.min(3, v) : v; }),
+      h("label", { class: "me-f me-c" }, h("input", { type: "checkbox", checked: !!m.reverse, onchange: (e) => { m.reverse = e.target.checked; if (m.reverse && m.speed > 3) m.speed = 3; redraw(); } }), h("span", null, T("Sens inverse"))));
   }
 
   function settingChips(m) {
