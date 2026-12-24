@@ -1,4 +1,6 @@
 {
+  "Cuisson en cours : pas de mise en veille": "Cooking in progress: no standby",
+  "Mise en veille impossible (accès root refusé)": "Cannot go to standby (root access refused)",
   "Cuisson": "Cooking",
   "Sonde de température jamais vérifiée : verse de l'eau chaude dans le bol, la température doit s'afficher.": "Temperature probe never checked: pour hot water into the bowl, the temperature must show.",
   "Retire ta main : remise à zéro dans 1 seconde": "Take your hand away: zeroing in 1 second",

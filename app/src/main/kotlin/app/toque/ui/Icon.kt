@@ -40,6 +40,7 @@ class Icon(context: Context, kind: Kind, color: Int) : View(context) {
         PLAY(R.drawable.ic_play),
         PLUS(R.drawable.ic_plus),
         POT(R.drawable.ic_pot),
+        POWER(R.drawable.ic_power),
         REVERSE(R.drawable.ic_reverse),
         SCALE(R.drawable.ic_scale),
         SEARCH(R.drawable.ic_search),

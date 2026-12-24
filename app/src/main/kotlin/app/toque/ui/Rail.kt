@@ -33,11 +33,13 @@ class Rail(private val a: MainActivity) : LinearLayout(a) {
         tab("recettes", "Recettes", Icon.Kind.BOOK)
         tab("semaine", "Semaine", Icon.Kind.CALENDAR)
         tab("robot", "Robot", Icon.Kind.POT)
+        // pas un onglet : éteint l'écran tout de suite (le bouton rotatif le rallume)
+        tab("veille", "Veille", Icon.Kind.POWER) { a.sleepScreen() }
         addView(View(a), LayoutParams(1, 0, 1f))
         tab("reglages", "Réglages", Icon.Kind.SETTINGS)
     }
 
-    private fun tab(key: String, label: String, kind: Icon.Kind) {
+    private fun tab(key: String, label: String, kind: Icon.Kind, action: (() -> Unit)? = null) {
         val box = Ui.vertical(a, Gravity.CENTER)
         val icon = Icon(a, kind, Ui.TEXT2)
         box.addView(icon, LayoutParams(Ui.u(27), Ui.u(27)))
@@ -46,7 +48,7 @@ class Rail(private val a: MainActivity) : LinearLayout(a) {
         box.addView(t, Ui.lp(Ui.WRAP, Ui.WRAP, t = 6))
         box.isClickable = true
         box.contentDescription = label
-        box.setOnClickListener { a.openTab(key) }
+        box.setOnClickListener { if (action != null) action() else a.openTab(key) }
         addView(box, LayoutParams(Ui.MATCH, Ui.u(74)).apply { topMargin = Ui.u(8) })
         tabs += Tab(key, box, icon, t)
     }
