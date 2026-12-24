@@ -5,6 +5,7 @@ import app.toque.ToqueApp
 import app.toque.recipes.RecipeRepo
 import app.toque.core.machine.Snapshot
 import app.toque.core.json.Json
+import app.toque.core.machine.RootShell
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -76,13 +77,27 @@ class RobotBackend(private val app: ToqueApp, private val cook: WebCook) : WebBa
     override fun state(): Map<String, Any?> = StateJson.state(snapshot, cook.engine.view(), cook.service.store.rev)
 
     override fun command(path: String, body: Map<String, Any?>): WebBackend.Outcome? {
+        if (path == "/api/sleep") return sleep()
         if (path in FROM_PHONE) app.led.phone()
         return cook.service.command(path, body)
     }
 
     /** Commandes qui se voient sur l'anneau lumineux : on sait qu'un téléphone agit. */
     private val FROM_PHONE = setOf("/api/cook", "/api/control", "/api/manual", "/api/warm")
-    override fun describe(path: String, body: Map<String, Any?>): String = cook.service.describe(path, body)
+    override fun describe(path: String, body: Map<String, Any?>): String =
+        if (path == "/api/sleep") "mise en veille de l'écran du robot" else cook.service.describe(path, body)
+
+    /** Écran du robot éteint depuis un téléphone, comme le bouton Veille : refusé pendant une cuisson ou une recette. */
+    private fun sleep(): WebBackend.Outcome {
+        val phase = try { WebControl.phase() } catch (_: Throwable) { "" }
+        if (app.machine.snapshot.busy || (phase.isNotEmpty() && phase != "done"))
+            return WebBackend.Outcome(409, mapOf("error" to "Cuisson en cours : pas de mise en veille."))
+        val power = app.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        // la touche marche allume un écran éteint : seulement s'il est allumé
+        if (!power.isInteractive) return WebBackend.Outcome(200, mapOf("ok" to true, "already" to true))
+        return if (RootShell.run("input keyevent 26").ok) WebBackend.Outcome(200, mapOf("ok" to true))
+        else WebBackend.Outcome(500, mapOf("error" to "Mise en veille impossible (accès root refusé)."))
+    }
     override fun settings(authed: Boolean): Map<String, Any?> = cook.service.store.settingsJson(authed)
     override fun week(): Map<String, Any?> = cook.service.store.weekJson()
     override fun notes(): Map<String, Any?> = cook.service.store.notesJson()

@@ -46,6 +46,7 @@ de fin), `stopped`. Autres champs : `step`, `steps`, `text`, `setting`, `remaini
 | `POST /api/warm {minutes}` | maintien au chaud à distance : réglage fixé par le robot (60 °C, vitesse 1 sens inverse), 5 à 60 min ; refusé si bol absent, couvercle ouvert, bol vide (< 150 g) ou cuisson en cours |
 | `POST /api/notes {id, rating?, note?, made?}` | note 0–5, commentaire, « je l'ai faite » (une recette menée au bout par le robot est ajoutée seule) |
 | `POST /api/tare` | remet la balance à zéro (`machine.tareG`) |
+| `POST /api/sleep` | éteint l'écran du robot (touche marche d'Android, par root ; son bouton rotatif le rallume) ; 409 pendant un programme, une pause ou une recette en cours ; sans effet si l'écran est déjà éteint (`already: true`) |
 
 ## Règles de reprise automatique
 
