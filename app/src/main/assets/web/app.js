@@ -2563,7 +2563,7 @@
   // ------------------------------------------------------------------ suivi du robot en direct
   function liveValues(m) {
     return { temp: m.tempC + "°", speed: m.speed ? (m.reverse ? "↺ " : "") + m.speed : "—",
-      weight: (m.weightG / 1000).toFixed(m.weightG < 10000 ? 2 : 1).replace(".", dec()) + " kg" };
+      weight: dec((m.weightG / 1000).toFixed(m.weightG < 10000 ? 2 : 1)) + " kg" };
   }
   // la page Cuisson n'est reconstruite que si sa structure change (phase, étape, couvercle…) ;
   // le reste du temps seuls les chiffres bougent : aucun saut, aucun clignotement
