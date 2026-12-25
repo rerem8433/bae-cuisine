@@ -33,6 +33,25 @@ object WebControl {
     private val exec = Executors.newSingleThreadExecutor { r -> Thread(r, "toque-web-ctl").apply { isDaemon = true } }
     private var server: WebServer? = null
     private var mdns: Mdns? = null
+    // écran éteint, Android endort le processeur et le Wi-Fi : le téléphone ne joignait plus le robot. Tant que le
+    // serveur tourne, processeur et Wi-Fi restent éveillés (robot sur secteur ; l'écran, lui, s'éteint quand même)
+    private var cpuLock: android.os.PowerManager.WakeLock? = null
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+
+    private fun stayAwake(app: ToqueApp, on: Boolean) {
+        try {
+            if (on) {
+                if (cpuLock == null) cpuLock = (app.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager)
+                    .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "bae:serveur").apply { setReferenceCounted(false); acquire() }
+                if (wifiLock == null) wifiLock = (app.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as android.net.wifi.WifiManager)
+                    .createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "bae:serveur").apply { setReferenceCounted(false); acquire() }
+            } else {
+                try { cpuLock?.release() } catch (_: Throwable) {}
+                try { wifiLock?.release() } catch (_: Throwable) {}
+                cpuLock = null; wifiLock = null
+            }
+        } catch (e: Throwable) { error(app, "veille", e) }
+    }
     /** Le robot répond à « bae.local » (mDNS). */
     @Volatile var named = false
     /** Le port 80 est redirigé vers le serveur (root) : l'adresse s'écrit sans « :8080 ». */
@@ -122,6 +141,7 @@ object WebControl {
                         true
                     } catch (e: Throwable) { error(app, "mdns", e); false }
                     port80 = redirect80(app, wanted)
+                    main.post { if (server === srv) stayAwake(app, true) }
                     true
                 } catch (e: Throwable) {
                     app.log.error("web", "port $wanted indisponible : $e")
@@ -143,6 +163,7 @@ object WebControl {
         try { mdns?.stop() } catch (_: Throwable) {}
         mdns = null
         named = false
+        stayAwake(app, false)
         val srv = server ?: return
         server = null
         state = State.OFF
