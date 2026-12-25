@@ -312,6 +312,10 @@ class SearchIndex private constructor(private val core: Core, val entries: List<
             val docs = HashSet<Int>()
             for (tok in TextNorm.tokens(w)) for ((term, q) in candidates(tok)) {
                 if (q < 0.5) continue
+                // un ingrédient est un mot entier : « lait » ne doit pas trouver « laitue » (audit de merme01) ;
+                // un pluriel ou une faute de frappe sur un mot long passent encore
+                if (q < 1.0 && term.startsWith(tok) && term.length - tok.length > 1) continue
+                if (q < 0.75 && tok.length < 5) continue
                 val p = postings[term] ?: continue
                 p.each { doc, weight -> if (weight >= W_INGREDIENT) docs += doc }
             }

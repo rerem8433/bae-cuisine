@@ -30,8 +30,8 @@ class UserStore(private val file: File?, private val asyncWrites: Boolean = fals
 
     init {
         try {
-            if (file != null && file.isFile) {
-                val m = Json.parse(file.readText(Charsets.UTF_8)).obj()
+            val m = if (file != null) app.toque.core.io.SafeFile.read(file) { Json.parse(it).obj() } else null
+            if (m != null) {
                 for ((id, n) in m["notes"].obj()) {
                     val o = n.obj()
                     notes[id] = linkedMapOf("rating" to ((o["rating"] as? Number)?.toInt() ?: 0), "note" to (o["note"] as? String ?: ""),
@@ -46,7 +46,7 @@ class UserStore(private val file: File?, private val asyncWrites: Boolean = fals
                 for (r in m["reminders"].list().take(MAX_REMINDERS)) (r as? Map<*, *>)?.let { reminders += LinkedHashMap(it.obj()) }
             }
         } catch (_: Throwable) {
-            // fichier illisible : on repart des valeurs par défaut (l'ancien reste sur le disque jusqu'à la prochaine écriture)
+            // illisible, sauvegarde comprise : valeurs par défaut ; le fichier abîmé a été mis de côté (.abime-…), pas écrasé
         }
     }
 
@@ -72,9 +72,7 @@ class UserStore(private val file: File?, private val asyncWrites: Boolean = fals
 
     private fun writeFile(f: File, text: String) {
         try {
-            val tmp = File(f.parentFile, f.name + ".tmp")
-            tmp.writeText(text, Charsets.UTF_8)
-            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+            app.toque.core.io.SafeFile.write(f, text)
         } catch (_: Throwable) {
         }
     }

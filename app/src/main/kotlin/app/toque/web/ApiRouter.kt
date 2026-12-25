@@ -221,7 +221,7 @@ class ApiRouter(
         /** Corps JSON ; illisible ou trop imbriqué → objet vide (comme le simulateur). */
         @Suppress("UNCHECKED_CAST")
         fun parseBody(bytes: ByteArray): Map<String, Any?> = try {
-            if (bytes.isEmpty()) emptyMap() else Json.parse(String(bytes, Charsets.UTF_8)) as? Map<String, Any?> ?: emptyMap()
+            if (bytes.isEmpty()) emptyMap() else Json.parse(String(bytes, Charsets.UTF_8), maxDepth = 32) as? Map<String, Any?> ?: emptyMap()
         } catch (_: Throwable) {
             emptyMap()
         }

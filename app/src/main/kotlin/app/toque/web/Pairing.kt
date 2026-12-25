@@ -4,7 +4,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * Appairage d'un téléphone : code à 4 chiffres affiché sur l'écran du robot → jeton aléatoire (gardé en mémoire).
+ * Appairage d'un téléphone : code à 6 chiffres affiché sur l'écran du robot → jeton aléatoire (gardé en mémoire).
  * 5 essais ratés par appareil toutes les 10 minutes, 20 au total (puis nouveau code) ; comparaison à temps constant.
  */
 class Pairing(
@@ -34,7 +34,7 @@ class Pairing(
         if (now > failsReset) { fails = 0; failsReset = now + WINDOW_MS }
         if (fails >= MAX_TOTAL || limiter.count("pair:$ip") >= MAX_PER_DEVICE) return Result.Blocked
         val text = (given as? String) ?: (given as? Number)?.toString() ?: ""
-        val ok = text.length == 4 && text.all { it in '0'..'9' } &&
+        val ok = text.length == DIGITS && text.all { it in '0'..'9' } &&
             MessageDigest.isEqual(text.toByteArray(Charsets.US_ASCII), code.toByteArray(Charsets.US_ASCII))
         if (!ok) {
             limiter.limited("pair:$ip", MAX_PER_DEVICE, WINDOW_MS)
@@ -68,9 +68,11 @@ class Pairing(
         onCodeChanged?.invoke(code)
     }
 
-    private fun newCode(): String = random.nextInt(10_000).toString().padStart(4, '0')
+    private fun newCode(): String = random.nextInt(1_000_000).toString().padStart(DIGITS, '0')
 
     companion object {
+        /** 6 chiffres : environ 1 % de chances en une semaine de force brute au rythme permis, contre 63 % à 4 (audit de merme01). */
+        const val DIGITS = 6
         const val MAX_PER_DEVICE = 5
         const val MAX_TOTAL = 10   // 10 échecs au total (toutes adresses) : nouveau code, la force brute ne converge pas
         const val WINDOW_MS = 600_000L

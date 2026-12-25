@@ -381,11 +381,11 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
 
   function pairSheet(then) {
-    const inputs = [0, 1, 2, 3].map((i) => h("input", { inputmode: "numeric", maxlength: "1", "aria-label": T("Chiffre {0}", i + 1), autocomplete: "one-time-code", id: "pair-" + i }));
+    const inputs = [0, 1, 2, 3, 4, 5].map((i) => h("input", { inputmode: "numeric", maxlength: "1", "aria-label": T("Chiffre {0}", i + 1), autocomplete: "one-time-code", id: "pair-" + i }));
     const err = h("p", { class: "err", role: "alert", hidden: true });
     async function submit() {
       const code = inputs.map((x) => x.value).join("");
-      if (code.length < 4) return;
+      if (code.length < 6) return;
       try {
         const r = await api.post("/api/pair", { code, device: navigator.userAgent.slice(0, 80) });
         api.token = r.token; store.set("token", r.token); closeSheet(); toast(T("Téléphone appairé")); if (then) then();
@@ -399,7 +399,7 @@
     });
     openSheet(
       h("h2", null, T("Appairer ce téléphone")),
-      h("p", { class: "muted" }, T("Tape le code à 4 chiffres affiché sur l'écran du robot (Réglages › Téléphones). Une seule fois par téléphone.")),
+      h("p", { class: "muted" }, T("Tape le code à 6 chiffres affiché sur l'écran du robot (Réglages › Téléphones). Une seule fois par téléphone.")),
       h("div", { class: "code" }, inputs), err,
       h("button", { class: "btn ghost", onclick: closeSheet }, T("Annuler")));
   }

@@ -4,17 +4,24 @@ package app.toque.core.json
 object Json {
     class ParseException(message: String, val position: Int) : Exception("$message (position $position)")
 
-    fun parse(text: String): Any? {
-        val p = Parser(text)
+    /** Imbrication maximale : au-delà, refus au lieu d'un débordement de pile (atteignable avant appairage). */
+    const val MAX_DEPTH = 512
+
+    fun parse(text: String, maxDepth: Int = MAX_DEPTH): Any? {
+        val p = Parser(text.removePrefix("\uFEFF"), maxDepth)
+        val src = p.s
         p.ws()
         val v = p.value()
         p.ws()
-        if (p.i != text.length) throw ParseException("contenu en trop", p.i)
+        if (p.i != src.length) throw ParseException("contenu en trop", p.i)
         return v
     }
 
-    private class Parser(val s: String) {
+    private class Parser(val s: String, val maxDepth: Int) {
         var i = 0
+        var depth = 0
+
+        fun enter() { if (++depth > maxDepth) throw ParseException("imbrication trop profonde", i) }
 
         fun ws() {
             while (i < s.length && (s[i] == ' ' || s[i] == '\n' || s[i] == '\r' || s[i] == '\t')) i++
@@ -41,9 +48,10 @@ object Json {
 
         fun obj(): Map<String, Any?> {
             val m = LinkedHashMap<String, Any?>()
+            enter()
             i++
             ws()
-            if (i < s.length && s[i] == '}') { i++; return m }
+            if (i < s.length && s[i] == '}') { i++; depth--; return m }
             while (true) {
                 ws()
                 if (i >= s.length || s[i] != '"') throw ParseException("clé attendue", i)
@@ -56,23 +64,24 @@ object Json {
                 ws()
                 if (i >= s.length) throw ParseException("objet non fermé", i)
                 if (s[i] == ',') { i++; continue }
-                if (s[i] == '}') { i++; return m }
+                if (s[i] == '}') { i++; depth--; return m }
                 throw ParseException("',' ou '}' attendu", i)
             }
         }
 
         fun arr(): List<Any?> {
             val l = ArrayList<Any?>()
+            enter()
             i++
             ws()
-            if (i < s.length && s[i] == ']') { i++; return l }
+            if (i < s.length && s[i] == ']') { i++; depth--; return l }
             while (true) {
                 ws()
                 l.add(value())
                 ws()
                 if (i >= s.length) throw ParseException("tableau non fermé", i)
                 if (s[i] == ',') { i++; continue }
-                if (s[i] == ']') { i++; return l }
+                if (s[i] == ']') { i++; depth--; return l }
                 throw ParseException("',' ou ']' attendu", i)
             }
         }
@@ -93,7 +102,7 @@ object Json {
                             'r' -> sb.append('\r'); 't' -> sb.append('\t')
                             'u' -> {
                                 if (i + 4 > s.length) throw ParseException("\\u incomplet", i)
-                                sb.append(s.substring(i, i + 4).toInt(16).toChar())
+                                sb.append((s.substring(i, i + 4).toIntOrNull(16) ?: throw ParseException("\\u invalide", i)).toChar())
                                 i += 4
                             }
                             else -> throw ParseException("échappement \\$e invalide", i)
@@ -142,7 +151,9 @@ object Json {
             is String -> quote(sb, v)
             is Boolean -> sb.append(v)
             is Int, is Long, is Short, is Byte -> sb.append(v.toString())
-            is Double -> if (v == Math.floor(v) && !v.isInfinite() && kotlin.math.abs(v) < 1e15) sb.append(v.toLong()) else sb.append(v)
+            // NaN et Infinity ne sont pas du JSON : écrits tels quels, ils rendraient le fichier illisible au rechargement
+            is Double -> if (v.isNaN() || v.isInfinite()) sb.append("null")
+                else if (v == Math.floor(v) && kotlin.math.abs(v) < 1e15) sb.append(v.toLong()) else sb.append(v)
             is Float -> write(sb, v.toDouble(), level)
             is Number -> sb.append(v.toString())
             is Map<*, *> -> {

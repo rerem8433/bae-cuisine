@@ -255,7 +255,7 @@ function fireReminders() {
 }
 
 // ------------------------------------------------------------------ appairage
-let PAIR_CODE = String(crypto.randomInt(0, 10000)).padStart(4, "0");   // change après 20 échecs (force brute)
+let PAIR_CODE = String(crypto.randomInt(0, 1000000)).padStart(6, "0");   // change après 20 échecs (force brute)
 const tokens = new Set();
 
 // ------------------------------------------------------------------ machine virtuelle
@@ -554,11 +554,11 @@ async function handle(req, res) {
     // 5 essais ratés par appareil toutes les 10 minutes, 20 au total : deviner le code (10 000 possibilités) devient impossible
     if (Date.now() > pairFailsReset) { pairFails = 0; pairFailsReset = Date.now() + 600000; }
     if (pairFails >= 10 || (buckets.get("pair:" + ip) || {}).n >= 5) return send(res, 429, { error: "Trop d'essais : attends 10 minutes, ou redémarre le robot pour un nouveau code." });
-    const ok = /^\d{4}$/.test(String(body.code || "")) && crypto.timingSafeEqual(Buffer.from(String(body.code).padEnd(4).slice(0, 4)), Buffer.from(PAIR_CODE));
+    const ok = /^\d{6}$/.test(String(body.code || "")) && crypto.timingSafeEqual(Buffer.from(String(body.code).padEnd(6).slice(0, 6)), Buffer.from(PAIR_CODE));
     if (!ok) {
       limited("pair:" + ip, 5, 600000);
       // salve de 20 échecs : nouveau code (sur le robot : affiché à l'écran), la force brute ne converge plus
-      if (++pairFails >= 10) { PAIR_CODE = String(crypto.randomInt(0, 10000)).padStart(4, "0"); console.log("Trop d'essais d'appairage : nouveau code : " + PAIR_CODE); }
+      if (++pairFails >= 10) { PAIR_CODE = String(crypto.randomInt(0, 1000000)).padStart(6, "0"); console.log("Trop d'essais d'appairage : nouveau code : " + PAIR_CODE); }
       return send(res, 403, { error: "Code incorrect : regarde l'écran du robot." }); }
     const t = crypto.randomBytes(24).toString("hex"); tokens.add(t);
     console.log("[robot] téléphone appairé : " + (body.device || "inconnu"));

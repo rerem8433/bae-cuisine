@@ -31,6 +31,10 @@ class WebServer(
     }.apply { allowCoreThreadTimeOut(true) }
     @Volatile var port: Int = 0
         private set
+    // connexions ouvertes : fermées à l'arrêt, sinon un téléphone appairé pouvait encore commander le moteur
+    // pendant quelques minutes sur une connexion gardée ouverte (audit de merme01)
+    private val open: MutableSet<Socket> = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Socket, Boolean>())
+    @Volatile private var stopped = false
 
     /** Ouvre le port ; lève une IOException s'il est pris. */
     @Synchronized
@@ -53,7 +57,10 @@ class WebServer(
     fun stop() {
         val s = server ?: return
         server = null
+        stopped = true
         try { s.close() } catch (_: Throwable) {}
+        for (c in open.toList()) try { c.close() } catch (_: Throwable) {}
+        open.clear()
         hub.stop()
         pool.shutdownNow()
         acceptThread = null
@@ -100,6 +107,8 @@ class WebServer(
 
     private fun connection(socket: Socket) {
         var handedOff = false
+        open += socket
+        if (stopped) { open -= socket; try { socket.close() } catch (_: Throwable) {}; return }
         try {
             socket.tcpNoDelay = true
             socket.soTimeout = FIRST_TIMEOUT_MS
@@ -116,6 +125,7 @@ class WebServer(
                 } catch (_: SocketTimeoutException) {
                     break
                 }
+                if (stopped) break
                 served++
                 val res = try {
                     router.handle(req, socket)
@@ -141,6 +151,7 @@ class WebServer(
         } catch (e: Throwable) {
             onError("connexion", e)
         } finally {
+            open -= socket
             if (!handedOff) try { socket.close() } catch (_: Throwable) {}
         }
     }

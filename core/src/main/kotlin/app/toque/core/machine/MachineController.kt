@@ -488,6 +488,9 @@ class MachineController(
 
     private fun updateTare(now: Long) {
         val asked = tareAskedAt ?: return
+        // sans bol, la carte prendrait son zéro à vide : le bol reposé compterait ensuite comme du contenu (audit de merme01).
+        // Seulement si le capteur de bol est jugé fiable (Réglages › Sécurité › Exiger la détection du bol).
+        if (config.requireBowl && latest?.bowlPresent == false) { tareAskedAt = null; return }
         if (now - asked >= config.tareDelayMs && now - steadySince >= config.tareSteadyMs) {
             tarePending = true
             tareAskedAt = null

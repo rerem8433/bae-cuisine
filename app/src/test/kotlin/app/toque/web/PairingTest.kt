@@ -10,10 +10,10 @@ class PairingTest {
     private var now = 1_000_000L
     private val limiter = RateLimiter { now }
     private val pairing = Pairing(limiter, { now })
-    private fun wrong() = ((pairing.code.toInt() + 1) % 10_000).toString().padStart(4, '0')
+    private fun wrong() = ((pairing.code.toInt() + 1) % 1_000_000).toString().padStart(6, '0')
 
     @Test fun goodCodeGivesAToken() {
-        assertTrue(pairing.code.matches(Regex("\\d{4}")))
+        assertTrue(pairing.code.matches(Regex("\\d{6}")))
         val r = pairing.attempt("ip1", pairing.code) as Pairing.Result.Paired
         assertEquals(48, r.token.length)
         assertTrue(pairing.authorized("Bearer " + r.token))
@@ -43,7 +43,7 @@ class PairingTest {
         var changed: String? = null
         pairing.onCodeChanged = { changed = it }
         var n = 0
-        for (ip in 1..4) repeat(5) { pairing.attempt("10.0.0.$ip", if (pairing.code == "0000") "0001" else "0000"); n++ }
+        for (ip in 1..4) repeat(5) { pairing.attempt("10.0.0.$ip", if (pairing.code == "000000") "000001" else "000000"); n++ }
         assertEquals(20, n)
         assertEquals(pairing.code, changed)
         // tout le monde attend la fin de la fenêtre, même avec le nouveau code

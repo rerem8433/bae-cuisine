@@ -54,7 +54,8 @@ object StepAnalysis {
         "feuilles", "feuille", "branche", "pincee", "bouquet", "bouquets", "poignee", "tranches", "tiges", "sachet", "morceaux", "liquide", "froid", "froide",
         "bien", "petit", "petits", "petite", "grosse", "gros", "rouge", "rouges", "vert", "verte", "verts", "blanc", "blanche", "noir", "noire", "concassees",
         "concasse", "seche", "seches", "nature", "fondu", "facultatif", "extrait")
-    private val H_RE = Regex("""(\d+)\s*h\s*(\d+)?""")
+    // « 1,5 h » vaut 90 min (et non « 5 h ») ; « 5 hachées » n'est pas une durée (audit de merme01)
+    private val H_RE = Regex("""(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:h|heures?)(?![a-z])\s*(\d+)?""")
     private val MIN_RE = Regex("""(\d+)\s*(?:a\s*\d+\s*)?min""")
     private val H_CTX = Regex("(laisser|reposer|lever|refrigerer|reserver|four|cuire)")
     private val MIN_CTX = Regex("(laisser|reposer|lever|refrigerer|reserver|four|cuire|couvrir)")
@@ -70,7 +71,7 @@ object StepAnalysis {
 
     fun minutesIn(text: String): Int {
         val t = Norm.of(text)
-        H_RE.find(t)?.let { m -> if (H_CTX.containsMatchIn(t)) return m.groupValues[1].toInt() * 60 + (m.groupValues[2].toIntOrNull() ?: 0) }
+        H_RE.find(t)?.let { m -> if (H_CTX.containsMatchIn(t)) return Math.round(m.groupValues[1].replace(',', '.').toDouble() * 60).toInt() + (m.groupValues[2].toIntOrNull() ?: 0) }
         MIN_RE.find(t)?.let { m -> if (MIN_CTX.containsMatchIn(t)) return m.groupValues[1].toInt() }
         return 0
     }

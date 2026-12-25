@@ -174,8 +174,10 @@ class RecipeRepo(private val context: Context, private val prefs: Prefs = Prefs(
 
     private fun users(): List<Recipe> = synchronized(userLock) {
         userRecipes ?: (try {
-            if (userFile.isFile) RecipeCodec.decodeFile(userFile.readText(Charsets.UTF_8), RecipeSource.USER).first else emptyList()
-        } catch (_: Exception) {
+            app.toque.core.io.SafeFile.read(userFile) { RecipeCodec.decodeFile(it, RecipeSource.USER).first } ?: emptyList()
+        } catch (e: Exception) {
+            // illisible, sauvegarde comprise : le fichier abîmé a été mis de côté, rien n'est écrasé
+            log("recettes créées illisibles : $e")
             emptyList()
         }).also { userRecipes = it }
     }
@@ -547,9 +549,7 @@ class RecipeRepo(private val context: Context, private val prefs: Prefs = Prefs(
             synchronized(userLock) {
                 val next = change(users())
                 userRecipes = next
-                val tmp = File(context.filesDir, userFile.name + ".tmp")
-                tmp.writeText(RecipeCodec.encodeFile(next), Charsets.UTF_8)
-                if (!tmp.renameTo(userFile)) { userFile.delete(); tmp.renameTo(userFile) }
+                app.toque.core.io.SafeFile.write(userFile, RecipeCodec.encodeFile(next))
             }
             rebuild()
         }.get()

@@ -34,7 +34,7 @@ de fin), `stopped`. Autres champs : `step`, `steps`, `text`, `setting`, `remaini
 
 | Requête | Effet |
 |---|---|
-| `POST /api/pair {code}` | code à 4 chiffres affiché sur le robot → `{token}` |
+| `POST /api/pair {code}` | code à 6 chiffres affiché sur le robot → `{token}` |
 | `POST /api/cook {id, hotBlendOk, scale?}` | `scale` : proportions (0,25 à 4) ; les pesées suivent, refus si le bol déborde |
 | `POST /api/cook {id, hotBlendOk}` | lance la recette ; refusé si bol absent, couvercle ouvert (première étape enchaînée), mixage chaud non autorisé |
 | `POST /api/control {action}` | `pause`, `resume`, `stop`, `added` (« c'est ajouté / fait »), `wait` (annule une reprise), `timer {minutes}`, `clear` |

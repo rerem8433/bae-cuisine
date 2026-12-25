@@ -258,7 +258,7 @@ couche de sécurité complète autour de l'appli téléphone, testée à chaque 
 tests unitaires). Le détail, menace par menace, est dans [docs/SECURITE.md](docs/SECURITE.md).
 
 **Personne ne pilote le robot sans y être autorisé**
-- Chaque commande exige un téléphone **appairé** avec le code à 4 chiffres affiché sur le robot.
+- Chaque commande exige un téléphone **appairé** avec le code à 6 chiffres affiché sur le robot.
 - Deviner le code est bloqué : 5 essais ratés par appareil en 10 minutes, 20 au total, comparaison à
   temps constant.
 - Le régime, les allergies, le frigo et le profil nutrition (prénom, âge, taille) ne sont lisibles que par
@@ -310,11 +310,16 @@ Arrivé aussi grâce aux retours et contributions de la communauté (merci !) :
   de température mémorisée après un redémarrage.
 - [@rerem8433](https://github.com/rerem8433) : **écran en veille** au repos (synchro de nuit gardée éveillée), bouton **Veille** sur le
   robot et depuis le téléphone, root accordé dès le démarrage, ouverture de Bae au démarrage même après un « forcer l'arrêt »,
-  script d'installation **Linux/macOS** (`tools/install-robot.sh`). Il a aussi fait
+  script d'installation **Linux/macOS** (`tools/install-robot.sh`), ADB par le Wi-Fi débloqué quand un PC a disparu, et la
+  page Robot du téléphone réparée. Il a aussi fait
   [Bae Compagnon](https://github.com/rerem8433/bae-compagnon), une appli Android qui trouve le robot sur le Wi-Fi.
 - [@vador31](https://github.com/vador31) et [@Spasmojo](https://github.com/Spasmojo) : aide de l'assistant quand l'accès root de Magisk a été
   manqué, **thème clair** sur le téléphone (pratique sur un écran E-Ink).
 - [@bertholdb](https://github.com/bertholdb) : la demande de traductions.
+- [@merme01](https://github.com/merme01) : un audit complet du code (porté sur son Monsieur Cuisine Smart), dont sont repris
+  l'écriture des données perso sûre en cas de coupure de courant, le code d'appairage à 6 chiffres, la fermeture des
+  connexions à l'arrêt du serveur, le JSON borné, la tare refusée sans bol, la recherche par ingrédient en mot entier
+  (« lait » ne trouve plus « laitue ») et les durées en heures (« 1,5 h »).
 
 Dans *Réglages › Avancé › Démarrage et maintenance* : « Ouvrir Bae au démarrage » et « ADB par le Wi-Fi ». Un drapeau
 sur l'accueil (robot et téléphone) passe l'interface en français ou en anglais.
